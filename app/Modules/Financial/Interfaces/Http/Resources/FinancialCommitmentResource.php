@@ -2,8 +2,10 @@
 
 namespace App\Modules\Financial\Interfaces\Http\Resources;
 
+use App\Modules\Financial\Application\Contracts\FinancialCalendar;
 use App\Modules\Financial\Domain\Entities\FinancialCommitment;
 use App\Modules\Financial\Domain\ValueObjects\FinancialDate;
+use App\SharedKernel\Application\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,7 +19,17 @@ final class FinancialCommitmentResource extends JsonResource
     /** @return array<string,mixed> */
     public function toArray(Request $request): array
     {
-        return self::fields($this->commitment, new FinancialDate(now('UTC')->format('Y-m-d')));
+        return self::fields($this->commitment, self::reference($request));
+    }
+
+    public static function reference(Request $request): FinancialDate
+    {
+        $context = $request->attributes->get(TenantContext::class);
+        if (! $context instanceof TenantContext) {
+            throw new \LogicException('Tenant context required.');
+        }
+
+        return app(FinancialCalendar::class)->today($context);
     }
 
     /** @return array<string,mixed> */
