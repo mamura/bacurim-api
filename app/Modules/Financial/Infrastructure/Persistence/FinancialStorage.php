@@ -7,9 +7,9 @@ use App\SharedKernel\Application\Exceptions\ApplicationFailure;
 use App\SharedKernel\Application\Exceptions\FailureKind;
 use App\SharedKernel\Application\Tenancy\TenantContext;
 use DateTimeImmutable;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use PDOException;
 
 final class FinancialStorage
 {
@@ -23,7 +23,10 @@ final class FinancialStorage
     {
         try {
             return $operation();
-        } catch (QueryException $failure) {
+        } catch (PDOException $failure) {
+            if (in_array((string) $failure->getCode(), ['40001', '40P01'], true)) {
+                throw new ApplicationFailure(FailureKind::Conflict, 'financial.concurrent_update', 'The financial operation conflicted with another writer.');
+            }
             if ($failure->getCode() === '23505') {
                 throw new ApplicationFailure(FailureKind::Conflict, 'financial.identity_conflict', 'A financial identifier already exists.');
             }

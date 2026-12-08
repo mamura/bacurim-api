@@ -6,7 +6,7 @@ final class RealizationListRequest extends FinancialQueryRequest
 {
     protected function filters(): array
     {
-        return ['commitment_public_id' => ['sometimes', 'uuid'], 'effective_from' => ['sometimes', 'date_format:Y-m-d'], 'effective_to' => ['sometimes', 'date_format:Y-m-d', ...($this->filled('filter.effective_from') ? ['after_or_equal:filter.effective_from'] : [])]];
+        return ['commitment_public_id' => ['sometimes', 'uuid'], 'effective_from' => ['sometimes', 'regex:/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', 'date_format:Y-m-d'], 'effective_to' => ['sometimes', 'regex:/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', 'date_format:Y-m-d', ...($this->filled('filter.effective_from') ? ['after_or_equal:filter.effective_from'] : [])]];
     }
 
     protected function sorts(): array
