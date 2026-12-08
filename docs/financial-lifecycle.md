@@ -31,3 +31,22 @@ A auditoria detectou 18 advisories novos no Laravel 12.71.0. Atualização corre
 ## Persistência (#182–#186)
 
 financial_realizations e financial_movements possuem FKs compostas por empresa, par verificado no commit e proteção PostgreSQL contra UPDATE/DELETE. Índices cobrem compromisso e conta/data. A transação autorizada envolve também o commit para converter falhas SQL inesperadas sem encadear bindings. Migrations aditivas mantêm compromissos e eventos API-M2 consultáveis. Valor válido é separado do valor original; realizado é derivado de realizações sem movimento compensatório. financial_operations conserva o resultado confirmado por chave/ator/organização no mesmo commit, sem expiração automática.
+
+## Pagamentos e recebimentos REST (#187–#191)
+
+Prefixo: /api/v1/organizations/{organization}. Mesma sessão, Origin e CSRF da API-M1. POSTs exigem Idempotency-Key UUID; owner/admin/member escrevem, viewer somente consulta.
+
+| Método | Caminho | Contrato |
+| --- | --- | --- |
+| POST | /financial-commitments/{commitment}/receipts | Receivable; entrada |
+| POST | /financial-commitments/{commitment}/payments | Payable; saída |
+| GET | /financial-realizations | Lista paginada |
+| GET | /financial-realizations/{realization} | Histórico, inclusive reversed |
+| GET | /financial-commitments/{commitment}/realizations | Histórico do compromisso |
+| POST | /economic-events/immediate | Evento + compromisso + realização integral atômicos |
+
+Payload de realização: {"account_public_id":"UUID","amount":"40.00","effective_date":"2026-12-08","version":1}. Resposta 201 com public_id, commitment_public_id, movement_public_id, amount, currency, effective_date, autoria e instante; commitment contém o saldo/estado/versão resultantes daquela operação. Replay devolve esse snapshot, não um estado posterior.
+
+Listagens usam data/links/meta, filter[commitment_public_id], filter[effective_from/to], sort=effective_date,amount,created_at (prefixo - descendente), page/per_page; desempate por ID interno não exposto. Compromissos preservam expected_amount e acrescentam valid_amount/realized_amount; status e temporal_status são derivados, podendo temporal_status ser null quando quitado/cancelado.
+
+Operação à vista usa os campos normais de criação do evento e acrescenta settlement: {"account_public_id":"UUID","effective_date":"2026-12-08"}. Retorna event_public_id, commitment_public_id e realization. O endpoint POST /economic-events existente conserva seu contrato de expectativa sem efeitos de caixa.

@@ -23,6 +23,6 @@ final class FinancialCommitmentResource extends JsonResource
     /** @return array<string,mixed> */
     public static function fields(FinancialCommitment $c, FinancialDate $reference): array
     {
-        return ['public_id' => $c->identity->publicId, 'event_public_id' => $c->event->identity->publicId, 'nature' => $c->nature->value, 'expected_amount' => $c->expectedAmount->amount, 'pending_amount' => $c->pendingAmount()->amount, 'currency' => $c->expectedAmount->currency, 'due_date' => $c->dueDate->value, 'status' => 'pending', 'temporal_status' => $c->temporalStatus($reference), 'reference_date' => $reference->value, 'version' => $c->identity->version, 'created_at' => $c->identity->createdAt->format('Y-m-d\TH:i:s.u\Z'), 'updated_at' => $c->identity->updatedAt->format('Y-m-d\TH:i:s.u\Z')];
+        return ['public_id' => $c->identity->publicId, 'event_public_id' => $c->event->identity->publicId, 'nature' => $c->nature->value, 'expected_amount' => $c->expectedAmount->amount, 'pending_amount' => $c->pendingAmount()->amount, 'currency' => $c->expectedAmount->currency, 'due_date' => $c->dueDate->value, 'valid_amount' => $c->balance()->validAmount->amount, 'realized_amount' => $c->balance()->realizedAmount->amount, 'status' => $c->balance()->status(), 'temporal_status' => $c->temporalStatus($reference), 'reference_date' => $reference->value, 'version' => $c->identity->version, 'created_at' => $c->identity->createdAt->format('Y-m-d\TH:i:s.u\Z'), 'updated_at' => $c->identity->updatedAt->format('Y-m-d\TH:i:s.u\Z')];
     }
 }

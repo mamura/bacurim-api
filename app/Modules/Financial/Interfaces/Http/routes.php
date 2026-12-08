@@ -4,9 +4,16 @@ use App\Modules\Financial\Interfaces\Http\Controllers\EconomicEventsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialAccountsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCategoriesController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCommitmentsController;
+use App\Modules\Financial\Interfaces\Http\Controllers\FinancialRealizationsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1/organizations/{organization}')->middleware(['api', 'auth:sanctum', 'auth.session.valid', 'tenant.context'])->group(function (): void {
+    Route::post('economic-events/immediate', [FinancialRealizationsController::class, 'immediate']);
+    Route::post('financial-commitments/{commitment}/receipts', [FinancialRealizationsController::class, 'receipt'])->whereUuid('commitment');
+    Route::post('financial-commitments/{commitment}/payments', [FinancialRealizationsController::class, 'payment'])->whereUuid('commitment');
+    Route::get('financial-commitments/{commitment}/realizations', [FinancialRealizationsController::class, 'forCommitment'])->whereUuid('commitment');
+    Route::get('financial-realizations', [FinancialRealizationsController::class, 'index']);
+    Route::get('financial-realizations/{realization}', [FinancialRealizationsController::class, 'show'])->whereUuid('realization');
     Route::get('economic-events', [EconomicEventsController::class, 'index'])->name('financial.events.index');
     Route::post('economic-events', [EconomicEventsController::class, 'store'])->name('financial.events.store');
     Route::get('economic-events/{event}', [EconomicEventsController::class, 'show'])->whereUuid('event')->name('financial.events.show');
