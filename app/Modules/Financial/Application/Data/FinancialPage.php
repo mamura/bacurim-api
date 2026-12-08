@@ -2,7 +2,7 @@
 
 namespace App\Modules\Financial\Application\Data;
 
-/** @template T */
+/** @template-covariant T */
 final readonly class FinancialPage
 {
     /** @param list<T> $items */

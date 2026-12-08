@@ -50,3 +50,20 @@ Payload de realização: {"account_public_id":"UUID","amount":"40.00","effective
 Listagens usam data/links/meta, filter[commitment_public_id], filter[effective_from/to], sort=effective_date,amount,created_at (prefixo - descendente), page/per_page; desempate por ID interno não exposto. Compromissos preservam expected_amount e acrescentam valid_amount/realized_amount; status e temporal_status são derivados, podendo temporal_status ser null quando quitado/cancelado.
 
 Operação à vista usa os campos normais de criação do evento e acrescenta settlement: {"account_public_id":"UUID","effective_date":"2026-12-08"}. Retorna event_public_id, commitment_public_id e realization. O endpoint POST /economic-events existente conserva seu contrato de expectativa sem efeitos de caixa.
+
+## Correções, estados e calendário (#192–#197)
+
+| Método | Caminho | Payload |
+| --- | --- | --- |
+| POST | /financial-commitments/{id}/adjustments | version, valid_amount, due_date opcional, reason |
+| POST | /financial-commitments/{id}/cancellation | version, reason |
+| POST | /economic-events/{id}/cancellation | version, reason |
+| POST | /financial-movements/{id}/reversal | effective_date, reason |
+| GET | /financial-commitments/{id}/history | paginação padrão |
+| GET | /economic-events/{id}/history | paginação padrão |
+
+Todos os POSTs exigem Idempotency-Key. Ajustes/cancelamentos retornam 200; estorno retorna 201. O valor original e o evento econômico não são reescritos pelo ajuste do valor válido. O novo valor precisa ser positivo e não inferior às realizações reconhecidas. Cancelar compromisso parcialmente realizado elimina o restante previsto e conserva o caixa. Cancelar evento com realizações válidas retorna 409 financial.realizations_require_reversal; o usuário deve estornar explicitamente antes de cancelar o evento e suas dependências.
+
+Estorno integral de receipt/payment cria movimento oposto de mesmo valor/conta, ligado por reverses_public_id; motivo/ator/data próprios. Não se estorna um estorno nem se compensa duas vezes o mesmo original. A leitura da realização acrescenta reversed; a barreira histórica do evento permanece após estorno. Substituição exige estorno e nova realização explícitos, sem API genérica de edição do ledger.
+
+O calendário empresarial usa financial.organization_timezones[organization_public_id], configuração confiável de implantação, sem aceitar fuso no payload financeiro. O fallback UTC preserva o comportamento API-M2; reference_date explicita o dia utilizado. Não existe cadastro de preferências empresariais presumido. Quitados/cancelados retornam temporal_status null. Histórico paginado preserva motivo e autoria e remove IDs internos das revisões publicadas.

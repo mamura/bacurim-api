@@ -3,7 +3,6 @@
 namespace App\Modules\Financial\Interfaces\Http\Resources;
 
 use App\Modules\Financial\Domain\Entities\EconomicRecord;
-use App\Modules\Financial\Domain\ValueObjects\FinancialDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,8 +18,8 @@ final class EconomicEventResource extends JsonResource
     {
         $r = $this->record;
         $e = $r->event;
-        $reference = new FinancialDate(now('UTC')->format('Y-m-d'));
+        $reference = FinancialCommitmentResource::reference($request);
 
-        return ['public_id' => $e->identity->publicId, 'description' => $e->description, 'nature' => $e->nature->value, 'amount' => $e->amount->amount, 'currency' => $e->amount->currency, 'competence_date' => $e->competenceDate->value, 'category' => ['public_id' => $e->category->identity->publicId, 'name' => $e->category->name, 'nature' => $e->category->nature->value, 'status' => $e->category->status->value], 'commitments' => array_map(fn ($c) => FinancialCommitmentResource::fields($c, $reference), $r->commitments), 'origin' => 'manual', 'created_by' => $e->createdBy, 'editable' => $r->lockedAt === null, 'version' => $e->identity->version, 'created_at' => $e->identity->createdAt->format('Y-m-d\TH:i:s.u\Z'), 'updated_at' => $e->identity->updatedAt->format('Y-m-d\TH:i:s.u\Z')];
+        return ['public_id' => $e->identity->publicId, 'description' => $e->description, 'nature' => $e->nature->value, 'amount' => $e->amount->amount, 'currency' => $e->amount->currency, 'competence_date' => $e->competenceDate->value, 'category' => ['public_id' => $e->category->identity->publicId, 'name' => $e->category->name, 'nature' => $e->category->nature->value, 'status' => $e->category->status->value], 'commitments' => array_map(fn ($c) => FinancialCommitmentResource::fields($c, $reference), $r->commitments), 'origin' => 'manual', 'created_by' => $e->createdBy, 'status' => $r->cancelledAt === null ? 'active' : 'cancelled', 'editable' => $r->lockedAt === null && $r->cancelledAt === null, 'version' => $e->identity->version, 'created_at' => $e->identity->createdAt->format('Y-m-d\TH:i:s.u\Z'), 'updated_at' => $e->identity->updatedAt->format('Y-m-d\TH:i:s.u\Z')];
     }
 }

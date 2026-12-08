@@ -145,7 +145,7 @@ final readonly class EloquentEconomicRecordRepository implements EconomicRecordR
         $commitments = FinancialCommitmentRecord::query()->where('organization_id', $context->organizationId)->where('event_public_id', $event->identity->publicId)->orderBy('id')->get()->map(fn ($c) => $this->hydrator->commitment($c->getAttributes(), $event))->all();
         $locked = $row->getAttribute('locked_at');
 
-        return new EconomicRecord($event, $commitments, $locked === null ? null : new DateTimeImmutable((string) $locked));
+        return new EconomicRecord($event, $commitments, $locked === null ? null : new DateTimeImmutable((string) $locked), $row->getAttribute('cancelled_at') === null ? null : new DateTimeImmutable((string) $row->getAttribute('cancelled_at')));
     }
 
     private function conflict(string $code, string $message): never

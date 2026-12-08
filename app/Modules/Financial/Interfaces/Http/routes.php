@@ -4,6 +4,7 @@ use App\Modules\Financial\Interfaces\Http\Controllers\EconomicEventsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialAccountsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCategoriesController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCommitmentsController;
+use App\Modules\Financial\Interfaces\Http\Controllers\FinancialLifecycleController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialRealizationsController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,12 @@ Route::prefix('api/v1/organizations/{organization}')->middleware(['api', 'auth:s
     Route::get('financial-commitments/{commitment}/realizations', [FinancialRealizationsController::class, 'forCommitment'])->whereUuid('commitment');
     Route::get('financial-realizations', [FinancialRealizationsController::class, 'index']);
     Route::get('financial-realizations/{realization}', [FinancialRealizationsController::class, 'show'])->whereUuid('realization');
+    Route::post('financial-commitments/{commitment}/adjustments', [FinancialLifecycleController::class, 'adjust'])->whereUuid('commitment');
+    Route::post('financial-commitments/{commitment}/cancellation', [FinancialLifecycleController::class, 'cancelCommitment'])->whereUuid('commitment');
+    Route::post('economic-events/{event}/cancellation', [FinancialLifecycleController::class, 'cancelEvent'])->whereUuid('event');
+    Route::post('financial-movements/{movement}/reversal', [FinancialLifecycleController::class, 'reverse'])->whereUuid('movement');
+    Route::get('financial-commitments/{commitment}/history', [FinancialLifecycleController::class, 'commitmentHistory'])->whereUuid('commitment');
+    Route::get('economic-events/{event}/history', [FinancialLifecycleController::class, 'eventHistory'])->whereUuid('event');
     Route::get('economic-events', [EconomicEventsController::class, 'index'])->name('financial.events.index');
     Route::post('economic-events', [EconomicEventsController::class, 'store'])->name('financial.events.store');
     Route::get('economic-events/{event}', [EconomicEventsController::class, 'show'])->whereUuid('event')->name('financial.events.show');
