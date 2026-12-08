@@ -7,6 +7,7 @@ use App\Modules\Financial\Application\Contracts\FinancialClock;
 use App\Modules\Financial\Application\Contracts\FinancialIds;
 use App\Modules\Financial\Application\Contracts\FinancialTransaction;
 use App\Modules\Financial\Application\Contracts\Persistence\EconomicRecordRepository;
+use App\Modules\Financial\Application\Contracts\Persistence\FinancialAccountLedger;
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialAccountRepository;
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialCategoryRepository;
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialCommitmentRepository;
@@ -14,7 +15,9 @@ use App\Modules\Financial\Application\Contracts\Persistence\FinancialCorrectionW
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialLifecycleWriter;
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialMovementRepository;
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialRealizationRepository;
+use App\Modules\Financial\Application\Contracts\Persistence\FinancialTransferRepository;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentEconomicRecordRepository;
+use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialAccountLedger;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialAccountRepository;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialCategoryRepository;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialCommitmentRepository;
@@ -22,6 +25,7 @@ use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\Eloqu
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialLifecycleWriter;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialMovementRepository;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialRealizationRepository;
+use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialTransferRepository;
 use App\Modules\Financial\Infrastructure\Services\AuthorizedFinancialTransaction;
 use App\Modules\Financial\Infrastructure\Services\ConfiguredFinancialCalendar;
 use App\Modules\Financial\Infrastructure\Services\SystemFinancialClock;
@@ -38,6 +42,8 @@ final class FinancialServiceProvider extends ServiceProvider
         $this->app->bind(FinancialLifecycleWriter::class, EloquentFinancialLifecycleWriter::class);
         $this->app->bind(FinancialCorrectionWriter::class, EloquentFinancialCorrectionWriter::class);
         $this->app->bind(FinancialCalendar::class, ConfiguredFinancialCalendar::class);
+        $this->app->bind(FinancialTransferRepository::class, EloquentFinancialTransferRepository::class);
+        $this->app->bind(FinancialAccountLedger::class, EloquentFinancialAccountLedger::class);
         $this->app->bind(FinancialClock::class, SystemFinancialClock::class);
         $this->app->bind(FinancialIds::class, UuidFinancialIds::class);
         $this->app->bind(FinancialCategoryRepository::class, EloquentFinancialCategoryRepository::class);

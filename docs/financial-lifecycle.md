@@ -67,3 +67,24 @@ Todos os POSTs exigem Idempotency-Key. Ajustes/cancelamentos retornam 200; estor
 Estorno integral de receipt/payment cria movimento oposto de mesmo valor/conta, ligado por reverses_public_id; motivo/ator/data próprios. Não se estorna um estorno nem se compensa duas vezes o mesmo original. A leitura da realização acrescenta reversed; a barreira histórica do evento permanece após estorno. Substituição exige estorno e nova realização explícitos, sem API genérica de edição do ledger.
 
 O calendário empresarial usa financial.organization_timezones[organization_public_id], configuração confiável de implantação, sem aceitar fuso no payload financeiro. O fallback UTC preserva o comportamento API-M2; reference_date explicita o dia utilizado. Não existe cadastro de preferências empresariais presumido. Quitados/cancelados retornam temporal_status null. Histórico paginado preserva motivo e autoria e remove IDs internos das revisões publicadas.
+
+## Transferências, abertura e saldo (#198–#202)
+
+| Método | Caminho | Contrato |
+| --- | --- | --- |
+| POST | /financial-transfers | source_account_public_id, destination_account_public_id, amount, effective_date |
+| GET | /financial-transfers | Lista paginada por contas/período |
+| GET | /financial-transfers/{id} | Identidade e duas pernas correlacionadas |
+| GET | /financial-movements | Lista paginada e filtrada |
+| GET | /financial-movements/{id} | Fato original/compensatório |
+| GET | /financial-accounts/{id}/movements | Histórico da conta, inclusive inativa |
+| GET | /financial-accounts/{id}/balance | Saldo e reference_date empresarial |
+| POST | /financial-accounts/{id}/opening-balance | amount, direction in/out, effective_date, reason |
+
+POSTs exigem Idempotency-Key e retornam 201. Transferências exigem contas ativas distintas do mesmo tenant e montante positivo; as pernas são verificadas por constraints adiadas. Não criam evento econômico e não embutem tarifa. Não há bloqueio presumido por saldo negativo: o domínio não aprovou uma regra de cheque especial.
+
+A API-M2 não possuía saldo de abertura. Foi acrescentada inicialização explícita, única e imutável, inclusive com amount "0". Direction out representa abertura negativa; ausência de abertura mantém balance null/source unavailable, sem presumir saldo bancário zero. A data de abertura não pode ser posterior ao primeiro movimento já registrado. Montante não nulo gera um único movimento opening; zero registra a confirmação sem movimento fictício. Não é um endpoint de edição arbitrária do saldo.
+
+Saldo disponível = soma exata de entradas − saídas com data efetiva até reference_date. Inclui abertura uma vez e todos os movimentos compensatórios; não exclui o original e soma estorno simultaneamente, evitando compensação dupla. Movimentos futuros ficam no histórico, mas não no saldo atual. Saldos são strings assinadas, inclusive negativos e totais maiores que o limite de um movimento. Compromissos pendentes não alteram saldo.
+
+Movimentos: filter[account_public_id], filter[source_public_id], filter[direction], filter[origin], filter[effective_from/to]. Transferências: filter[source_account_public_id], filter[destination_account_public_id], filter[effective_from/to]. Ambas aceitam sort=effective_date,amount,created_at, prefixo -, desempate determinístico e paginação data/links/meta. Origin distingue receipt, payment, transfer, reversal e opening. A correção de uma transferência é feita por uma nova transferência explícita; o endpoint de reversal é reservado a receipt/payment, sem apagar as duas pernas.

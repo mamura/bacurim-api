@@ -2,6 +2,7 @@
 
 use App\Modules\Financial\Interfaces\Http\Controllers\EconomicEventsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialAccountsController;
+use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCashController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCategoriesController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCommitmentsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialLifecycleController;
@@ -21,6 +22,14 @@ Route::prefix('api/v1/organizations/{organization}')->middleware(['api', 'auth:s
     Route::post('financial-movements/{movement}/reversal', [FinancialLifecycleController::class, 'reverse'])->whereUuid('movement');
     Route::get('financial-commitments/{commitment}/history', [FinancialLifecycleController::class, 'commitmentHistory'])->whereUuid('commitment');
     Route::get('economic-events/{event}/history', [FinancialLifecycleController::class, 'eventHistory'])->whereUuid('event');
+    Route::post('financial-transfers', [FinancialCashController::class, 'transfer']);
+    Route::get('financial-transfers', [FinancialCashController::class, 'transfers']);
+    Route::get('financial-transfers/{transfer}', [FinancialCashController::class, 'showTransfer'])->whereUuid('transfer');
+    Route::get('financial-movements', [FinancialCashController::class, 'movements']);
+    Route::get('financial-movements/{movement}', [FinancialCashController::class, 'showMovement'])->whereUuid('movement');
+    Route::get('financial-accounts/{account}/movements', [FinancialCashController::class, 'accountMovements'])->whereUuid('account');
+    Route::get('financial-accounts/{account}/balance', [FinancialCashController::class, 'balance'])->whereUuid('account');
+    Route::post('financial-accounts/{account}/opening-balance', [FinancialCashController::class, 'opening'])->whereUuid('account');
     Route::get('economic-events', [EconomicEventsController::class, 'index'])->name('financial.events.index');
     Route::post('economic-events', [EconomicEventsController::class, 'store'])->name('financial.events.store');
     Route::get('economic-events/{event}', [EconomicEventsController::class, 'show'])->whereUuid('event')->name('financial.events.show');
