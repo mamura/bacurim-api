@@ -1,0 +1,25 @@
+# Financial Lifecycle — API-M3
+
+## Contratos e arquitetura (#175–#181)
+
+API-M2 mantém EconomicEvent (competência), FinancialCommitment (expectativa) e FinancialAccount (local dos recursos). API-M3 acrescenta FinancialRealization (cumprimento) e FinancialMovement (efeito de caixa), sem entidade Transaction paralela. Money BRL escala 2, datas civis estritas e UUIDs públicos são reutilizados.
+
+Valor original do compromisso continua ligado ao reconhecimento econômico. Valor válido pode mudar por ajuste explícito, com motivo/ator/instante, sem reduzir a parcela reconhecida. Saldo pendente = valor válido − realizações válidas; cancelamento zera expectativa pendente sem apagar caixa. Estados: pending, partially_realized, realized, cancelled. Temporal overdue/upcoming só existe com saldo pendente ativo. Competência, vencimento e data efetiva permanecem independentes.
+
+Realização gera exatamente um movimento receipt/in ou payment/out. Os dois registros e a revisão do compromisso/evento são atômicos. Primeira consequência financeira bloqueia PATCH direto do agregado; estorno não remove essa barreira histórica. Estorno cria movimento oposto vinculado ao original, com motivo, ator e data próprios. Realização estornada deixa de compor o realizado válido, mas permanece no histórico. Não há PATCH/DELETE de fatos realizados. Substituição é estorno explícito seguido de nova realização; não há substituição silenciosa.
+
+Cancelamento de compromisso preserva realizações, elimina somente o pendente e registra motivo. Cancelamento do evento com fatos realizados exige estorno explícito prévio; sem realizações válidas, cancela seus compromissos na mesma transação. Transferência exige contas ativas distintas da mesma organização, duas pernas iguais/opostas, sem evento econômico. Tarifas são despesas separadas.
+
+Todas as operações revalidam TenantContext e capacidade pela API-M1; perfil global não amplia papel empresarial. Lock organizacional existente serializa mutações, seguido de leitura/versão do compromisso. Repositórios recebem contexto obrigatório e aplicam escopo SQL e FKs compostas.
+
+## Idempotência e erros
+
+Mutações de caixa/correção exigem Idempotency-Key (UUID) e, quando alteram recurso versionado, version no payload. Chave reservada por organização, ator e impressão canônica da operação; reenvio idêntico retorna a resposta original, mesmo com versão antiga, após reautorizar o ator. Reutilização com conteúdo/ator/operação diferente retorna 409 financial.idempotency_conflict. Rejeições não reservam chave. Resposta e efeitos são confirmados no mesmo commit; sem cache Redis como autoridade.
+
+Erros seguem Problem Details: 404 financial.not_found para referências inexistentes/externas; 409 financial.concurrent_update, financial.balance_exceeded, financial.commitment_cancelled, financial.account_inactive, financial.direction, financial.history_locked e financial.idempotency_conflict. Entrada inválida: 422 financial.invalid ou validação HTTP existente. SQL e bindings não são expostos. Sem retries automáticos que alterem chaves.
+
+## Evolução e limites
+
+Migrations são aditivas; compromissos API-M2 continuam sem realizações e com valor válido igual ao original. Saldo de conta é derivado apenas do ledger, nunca de compromissos. Abertura deve ser explícita, identificável e não pode sobrescrever movimentos históricos; não inferir saldo bancário de ausência de movimentos. Calendário de referência deve ser explícito e preservar o fallback UTC da API-M2 até configuração empresarial.
+
+Não há regras de parcelas/recorrência (API-M4), conciliação, distribuição ao proprietário, tarifa implícita, frontend ou edição arbitrária de saldo.
