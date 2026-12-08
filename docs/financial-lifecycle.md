@@ -27,3 +27,7 @@ Não há regras de parcelas/recorrência (API-M4), conciliação, distribuição
 ## Gate de dependências em 08/12/2026
 
 A auditoria detectou 18 advisories novos no Laravel 12.71.0. Atualização corretiva restrita a laravel/framework 12.74.0, sem alterar composer.json ou ignorar avisos. Os demais pacotes/metadados foram preservados; a auditoria e as regressões são executadas novamente.
+
+## Persistência (#182–#186)
+
+financial_realizations e financial_movements possuem FKs compostas por empresa, par verificado no commit e proteção PostgreSQL contra UPDATE/DELETE. Índices cobrem compromisso e conta/data. A transação autorizada envolve também o commit para converter falhas SQL inesperadas sem encadear bindings. Migrations aditivas mantêm compromissos e eventos API-M2 consultáveis. Valor válido é separado do valor original; realizado é derivado de realizações sem movimento compensatório. financial_operations conserva o resultado confirmado por chave/ator/organização no mesmo commit, sem expiração automática.

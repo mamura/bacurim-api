@@ -2,16 +2,15 @@
 
 namespace App\Modules\Financial\Application;
 
+use App\Modules\Financial\Application\Contracts\FinancialTransaction;
 use App\Modules\Financial\Domain\Exceptions\InvalidFinancialData;
-use App\Modules\IdentityAccess\Application\Contracts\PublicApi\TenantCapability;
-use App\Modules\IdentityAccess\Application\Contracts\PublicApi\TenantOperation;
 use App\SharedKernel\Application\Exceptions\ApplicationFailure;
 use App\SharedKernel\Application\Exceptions\FailureKind;
 use App\SharedKernel\Application\Tenancy\TenantContext;
 
 final readonly class FinancialOperation
 {
-    public function __construct(private TenantOperation $tenants) {}
+    public function __construct(private FinancialTransaction $tenants) {}
 
     /**
      * @template T
@@ -22,7 +21,7 @@ final readonly class FinancialOperation
     public function run(TenantContext $context, bool $write, callable $operation): mixed
     {
         try {
-            return $this->tenants->run($context, $write ? TenantCapability::WriteFinancial : TenantCapability::ReadFinancial, $operation);
+            return $this->tenants->run($context, $write, $operation);
         } catch (InvalidFinancialData $failure) {
             throw new ApplicationFailure(FailureKind::Validation, 'financial.invalid', $failure->getMessage());
         }
