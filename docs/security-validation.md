@@ -50,3 +50,9 @@ Os contratos de isolamento usam os casos de uso e repositórios reais de contas 
 EconomicConcurrencyTest confirma dois escritores aguardando o lock da mesma organização: somente um altera a versão original, preservando igualdade entre evento e compromisso. EconomicIntegrityRegressionTest injeta falhas na atualização do compromisso e na auditoria para verificar rollback completo; também cobre o limite monetário e a FK histórica. EconomicPersistenceTest verifica constraints adiadas, soma, natureza, histórico e barreira de edição. Os testes HTTP usam sessão e CSRF reais.
 
 A suíte security inclui essas verificações; composer check também executa os demais testes, análise estática e convenções arquiteturais. Isso não constitui teste de carga ou pentest.
+
+## Financial Lifecycle — API-M3
+
+FinancialRealizationsTest exercita três naturezas, baixas parciais/integrais, à vista, reenvio, conta inativa/externa e proibição de reescrita econômica. FinancialCorrectionsTest valida ajuste do valor válido, piso realizado, cancelamento parcial e dependências, estorno imutável e calendário empresarial. FinancialCashTest cobre abertura explícita, saldo negativo/alto, transferências, histórico inativo e rollback da segunda perna.
+
+LifecycleAuthorizationTest aplica a matriz empresarial a consultas e mutações, revogação, Consultant, isolamento SQL/HTTP, proteção CSRF e replay vinculado ao ator. LifecycleConcurrencyTest verifica processos independentes nas seis disputas documentadas; LifecycleCommitFailureTest cobre a falha PDO adiada até commit. composer check executa esses testes no grupo security e mantém as regressões e verificações arquiteturais anteriores.

@@ -56,3 +56,5 @@
 - [Contratos HTTP](http-api.md): REST, respostas, paginação, precisão, erros e exemplos.
 
 Os documentos de produto externos estão identificados e sintetizados no mapa dos contextos. Este repositório contém a referência técnica necessária para seguir o desenvolvimento, mas não os arquivos de infraestrutura do workspace nem credenciais locais.
+
+- [Financial Lifecycle — API-M3](financial-lifecycle.md): realização, correções, transferências, abertura, saldo e integração.

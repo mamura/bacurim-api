@@ -100,3 +100,7 @@ Acrescentar ao checklist: revisar qualquer novo caminho que ative vínculos ou a
 A entrega acrescenta persistência financeira real, contratos de isolamento, testes HTTP com sessão/CSRF, disputas concorrentes e rollback de evento, compromissos e auditoria. Valores são strings BRL com escala máxima 2; referências financeiras são restritas à organização. Histórico e autoria não podem ser reatribuídos por payload.
 
 A aprovação desta etapa permite evoluir WEB-M2 e API-M3 dentro dos contratos documentados em financial-core.md. Realizações, saldos e worker de produção continuam dependentes de projeto e validação próprios. Não reutilizar a aprovação de API-M2 como evidência de funcionalidades ainda ausentes.
+
+## Financial Lifecycle — API-M3
+
+As novas operações reutilizam autorização e locks da API-M1 e incluem idempotência persistente, ledger imutável, correções compensatórias, integridade do par e transferências. A aprovação exige composer check, auditoria do lockfile e CI do commit efetivamente integrado. Rollout é aditivo; abertura de conta não pode ser inferida de ausência de dados. Checklist e limites operacionais em financial-lifecycle.md. A validação desta milestone não equivale a liberação de produção nem à entrega da API-M4.

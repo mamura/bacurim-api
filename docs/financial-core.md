@@ -1,5 +1,7 @@
 # Financial Core — API-M2
 
+> Referência do contrato original. A API-M3 implementa e amplia realização, estado, correções e saldo em [Financial Lifecycle](financial-lifecycle.md); os limites prospectivos abaixo descrevem a entrega da API-M2.
+
 ## Escopo e rastreabilidade (#127–#132)
 
 O módulo Financial usa as quatro camadas existentes. Financeiro → IdentityAccess somente por Application/Contracts/PublicApi; nenhuma tabela/repositório privado de identidade é consumido. TenantOperation publica a execução transacional já existente: bloqueia organização/identidades, revalida contexto/capacidade e mantém a autorização estável até commit. FinancialOperation traduz apenas violações conhecidas; erros inesperados continuam internos.
@@ -29,7 +31,7 @@ Domain lança InvalidFinancialData sem HTTP; FinancialOperation traduz para 422 
 
 API-M2 não registra recebimentos/pagamentos, saldos arbitrários, movimentações, transferências, estornos, ajustes, cancelamento com efeitos sobre realizações, recorrência ou plano de parcelamento. API-M3 deverá ampliar estados/realizações sem reescrever o histórico, revisar constraints e conectar a fonte rastreável do saldo.
 
-Nesta fundação não há endpoints financeiros ou tabelas financeiras. As próximas entregas concretizam contas (#133), categorias (#140), agregado econômico (#147), HTTP (#154) e validação integrada (#161), preservando estes contratos. Não inventar catálogo adicional ou automação de caixa.
+A fundação foi concretizada por contas (#133), categorias (#140), agregado econômico (#147), HTTP (#154) e validação integrada (#161), preservando estes contratos. Não inventar catálogo adicional ou automação de caixa.
 
 ## Manutenção do gate de segurança
 
