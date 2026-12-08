@@ -23,3 +23,7 @@ Erros seguem Problem Details: 404 financial.not_found para referências inexiste
 Migrations são aditivas; compromissos API-M2 continuam sem realizações e com valor válido igual ao original. Saldo de conta é derivado apenas do ledger, nunca de compromissos. Abertura deve ser explícita, identificável e não pode sobrescrever movimentos históricos; não inferir saldo bancário de ausência de movimentos. Calendário de referência deve ser explícito e preservar o fallback UTC da API-M2 até configuração empresarial.
 
 Não há regras de parcelas/recorrência (API-M4), conciliação, distribuição ao proprietário, tarifa implícita, frontend ou edição arbitrária de saldo.
+
+## Gate de dependências em 08/12/2026
+
+A auditoria detectou 18 advisories novos no Laravel 12.71.0. Atualização corretiva restrita a laravel/framework 12.74.0, sem alterar composer.json ou ignorar avisos. Os demais pacotes/metadados foram preservados; a auditoria e as regressões são executadas novamente.
