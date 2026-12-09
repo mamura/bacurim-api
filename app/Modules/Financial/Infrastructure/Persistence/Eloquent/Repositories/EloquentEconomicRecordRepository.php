@@ -39,7 +39,7 @@ final readonly class EloquentEconomicRecordRepository implements EconomicRecordR
                     throw new LogicException('Event author must be the authorized actor.');
                 }
                 $row = new EconomicEventRecord;
-                $row->forceFill(['organization_id' => $context->organizationId, 'public_id' => $identity->publicId, 'created_at' => $identity->createdAt, 'created_by' => $record->event->createdBy, 'origin' => 'manual']);
+                $row->forceFill(['organization_id' => $context->organizationId, 'public_id' => $identity->publicId, 'created_at' => $identity->createdAt, 'created_by' => $record->event->createdBy, 'origin' => $record->event->origin]);
             } else {
                 $row = EconomicEventRecord::query()->where('organization_id', $context->organizationId)->where('public_id', $identity->publicId)->lockForUpdate()->first();
                 $before = $row?->getAttributes();
@@ -48,7 +48,7 @@ final readonly class EloquentEconomicRecordRepository implements EconomicRecordR
                 if ($row->getAttribute('locked_at') !== null) {
                     $this->conflict('financial.history_locked', 'Realized financial history cannot be updated directly.');
                 }
-                if ($row->getAttribute('nature') !== $record->event->nature->value || $row->getAttribute('created_by') !== $record->event->createdBy) {
+                if ($row->getAttribute('nature') !== $record->event->nature->value || $row->getAttribute('created_by') !== $record->event->createdBy || $row->getAttribute('origin') !== $record->event->origin) {
                     $this->conflict('financial.event_identity', 'Economic nature and origin cannot be reassigned.');
                 }
                 $oldIds = FinancialCommitmentRecord::query()->where('organization_id', $context->organizationId)->where('event_public_id', $identity->publicId)->orderBy('public_id')->pluck('public_id')->all();
