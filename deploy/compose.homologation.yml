@@ -1,0 +1,72 @@
+name: bacurim-homologation
+services:
+  api:
+    image: ${API_IMAGE:?Specify immutable API_IMAGE tag or digest}
+    env_file: ${RELEASE_ENV:?Absolute runtime env file}
+    read_only: true
+    tmpfs:
+      - /tmp:uid=33,gid=33,mode=1777
+      - /var/www/html/storage:uid=33,gid=33,mode=0770
+      - /var/www/html/bootstrap/cache:uid=33,gid=33,mode=0770
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: 10.89.76.3
+  postgres:
+    image: postgres:18.6
+    env_file: ${RELEASE_ENV}
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bacurim -d bacurim"]
+      interval: 5s
+      retries: 10
+    networks:
+      private:
+        ipv4_address: 10.89.76.10
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    networks:
+      private:
+        ipv4_address: 10.89.76.11
+  gateway:
+    image: nginx:stable-alpine
+    ports: ["127.0.0.1:8443:443"]
+    volumes:
+      - ./gateway.conf:/etc/nginx/nginx.conf:ro
+      - ${RELEASE_CERTS:?Absolute certificate directory}:/certs:ro
+    depends_on: [api]
+    networks:
+      private:
+        ipv4_address: 10.89.76.2
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9099:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ${RELEASE_METRICS_TOKEN:?Absolute token file}:/run/secrets/operations_token:ro
+      - metrics:/prometheus
+    networks:
+      private:
+        ipv4_address: 10.89.76.12
+networks:
+  private:
+    ipam:
+      config:
+        - subnet: 10.89.76.0/24
+volumes:
+  postgres:
+  redis:
+  metrics:

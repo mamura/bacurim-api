@@ -58,3 +58,12 @@
 Os documentos de produto externos estão identificados e sintetizados no mapa dos contextos. Este repositório contém a referência técnica necessária para seguir o desenvolvimento, mas não os arquivos de infraestrutura do workspace nem credenciais locais.
 
 - [Financial Lifecycle — API-M3](financial-lifecycle.md): realização, correções, transferências, abertura, saldo e integração.
+
+## API-M4 a API-M8
+
+- [Parcelamento e recorrência](future-commitments.md)
+- [Importação](data-import.md)
+- [Indicadores](financial-reporting.md)
+- [Projeção](financial-forecast.md)
+- [Release e operação](release-operations.md)
+- [OpenAPI](openapi.json)

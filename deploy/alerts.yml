@@ -1,0 +1,24 @@
+groups:
+  - name: bacurim
+    rules:
+      - alert: BacurimUnavailable
+        expr: up{job="bacurim"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Bacurim readiness or protected metrics scrape failed"
+      - alert: BacurimServerErrors
+        expr: rate(bacurim_failures_total[5m]) / clamp_min(rate(bacurim_requests_total[5m]), 0.001) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Bacurim 5xx exceeds 1 percent"
+      - alert: BacurimSlowRequests
+        expr: rate(bacurim_request_duration_seconds_sum[5m]) / clamp_min(rate(bacurim_requests_total[5m]), 0.001) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bacurim mean request duration exceeds one second"
