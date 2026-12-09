@@ -7,6 +7,7 @@ use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCategoriesControl
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCommitmentsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialLifecycleController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialRealizationsController;
+use App\Modules\Financial\Interfaces\Http\Controllers\FutureCommitmentsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1/organizations/{organization}')->middleware(['api', 'auth:sanctum', 'auth.session.valid', 'tenant.context'])->group(function (): void {
@@ -30,6 +31,15 @@ Route::prefix('api/v1/organizations/{organization}')->middleware(['api', 'auth:s
     Route::get('financial-accounts/{account}/movements', [FinancialCashController::class, 'accountMovements'])->whereUuid('account');
     Route::get('financial-accounts/{account}/balance', [FinancialCashController::class, 'balance'])->whereUuid('account');
     Route::post('financial-accounts/{account}/opening-balance', [FinancialCashController::class, 'opening'])->whereUuid('account');
+    Route::post('economic-events/{event}/installment-schedule', [FutureCommitmentsController::class, 'schedule'])->whereUuid('event');
+    Route::get('installment-schedules/{schedule}', [FutureCommitmentsController::class, 'showSchedule'])->whereUuid('schedule');
+    Route::post('installment-schedules/{schedule}/changes', [FutureCommitmentsController::class, 'changeSchedule'])->whereUuid('schedule');
+    Route::post('recurrences', [FutureCommitmentsController::class, 'createRecurrence']);
+    Route::get('recurrences', [FutureCommitmentsController::class, 'recurrences']);
+    Route::get('recurrences/{recurrence}', [FutureCommitmentsController::class, 'showRecurrence'])->whereUuid('recurrence');
+    Route::post('recurrences/{recurrence}/generation', [FutureCommitmentsController::class, 'generate'])->whereUuid('recurrence');
+    Route::post('recurrences/{recurrence}/changes', [FutureCommitmentsController::class, 'changeRecurrence'])->whereUuid('recurrence');
+    Route::post('recurrences/{recurrence}/termination', [FutureCommitmentsController::class, 'terminate'])->whereUuid('recurrence');
     Route::get('economic-events', [EconomicEventsController::class, 'index'])->name('financial.events.index');
     Route::post('economic-events', [EconomicEventsController::class, 'store'])->name('financial.events.store');
     Route::get('economic-events/{event}', [EconomicEventsController::class, 'show'])->whereUuid('event')->name('financial.events.show');
