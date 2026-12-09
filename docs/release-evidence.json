@@ -1,0 +1,42 @@
+{
+  "release": "v0.8.0-rc.1",
+  "scope": "isolated local Docker",
+  "baseline_source": "d73c5ca51a389aaf9ec014df284e02ffc4a7d94a",
+  "checks": {
+    "https_session_csrf_financial_smoke": "passed",
+    "validation_and_tenant_isolation": "passed",
+    "backup_restore_data_fingerprint": "ed52cff7af14f496eb820cd0e3fca7402ca39b6be822f4e64624a165350d3337",
+    "rollback_previous_source_and_repromotion": "passed; fingerprints unchanged",
+    "artifact_secrets_and_readonly_runtime": "passed"
+  },
+  "smoke_max_seconds": 0.3377,
+  "candidate_image_id": "sha256:07cee750ea92b4ac3194cfd6d8d31433d87c3ad048119af7ed4013ae8b1dd767",
+  "baseline_image_id": "sha256:cfe7d2e1b2dd5262847ed25b75b0484a1d1d0fd528e64f4cb9ea6caec4435f1a",
+  "monitoring": {
+    "scrape": "up",
+    "rules": [
+      "BacurimUnavailable",
+      "BacurimServerErrors",
+      "BacurimSlowRequests"
+    ],
+    "promtool": "passed"
+  },
+  "legacy_upgrade": {
+    "database_scope": "new isolated staging database",
+    "legacy_tables": 20,
+    "existing_facts_fingerprint": "af2bb61b6eb52b136219e5f120362acd675ad58ef55d53a8fdd6eb1b7c941984",
+    "additive_migrations": "passed; existing rows unchanged"
+  },
+  "local_validation": {
+    "tests": 671,
+    "assertions": 3893,
+    "pint": "passed",
+    "phpstan": "passed",
+    "composer_validate": "passed",
+    "composer_audit": "no advisories"
+  },
+  "executed_on": "2026-12-09",
+  "production_deployed": false,
+  "baseline_equivalent_merge_commit": "0c39884b2d548869689ac8774fb0da2352b18092",
+  "baseline_tree_equivalence": "git diff --quiet between original tested PR head and merged commit passed"
+}

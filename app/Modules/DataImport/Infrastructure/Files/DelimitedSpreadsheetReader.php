@@ -124,6 +124,9 @@ final class DelimitedSpreadsheetReader implements ImportFileReader
             }$size = 0;
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $stat = $zip->statIndex($i);
+                if (preg_match('/vbaproject|macrosheet|activex/i', (string) ($stat['name'] ?? ''))) {
+                    throw new InvalidImport('Active spreadsheet content is not supported.');
+                }
                 $size += (int) ($stat['size'] ?? 0);
                 if ($size > 10485760) {
                     throw new InvalidImport('Spreadsheet expands beyond 10 MiB.');
