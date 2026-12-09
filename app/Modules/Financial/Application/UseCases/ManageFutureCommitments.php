@@ -117,7 +117,7 @@ final readonly class ManageFutureCommitments
                     continue;
                 }$t = $r['template'];
                 $due = (new \DateTimeImmutable($date))->modify('+'.(int) $t['due_days'].' days')->format('Y-m-d');
-                $event = $this->economic->create($ctx, new CreateEconomicEventInput($t['description'], EconomicNature::from($t['nature']), $t['amount'], $date, $t['category_public_id'], $due));
+                $event = $this->economic->create($ctx, new CreateEconomicEventInput($t['description'], EconomicNature::from($t['nature']), $t['amount'], $date, $t['category_public_id'], $due, origin: 'recurrence'));
                 $this->store->link($ctx, $id, $date, $event->event->identity->publicId);
                 $count++;
             }

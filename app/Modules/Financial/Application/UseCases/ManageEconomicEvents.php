@@ -36,7 +36,7 @@ final readonly class ManageEconomicEvents
             }
             $now = $this->clock->now();
             $identity = fn () => new FinancialIdentity(null, $this->ids->generate(), $context->organizationId, 0, $now, $now);
-            $event = new EconomicEvent($identity(), $input->description, $input->nature, new Money($input->amount, $input->currency), new FinancialDate($input->competenceDate), $category, $context->actorPublicId);
+            $event = new EconomicEvent($identity(), $input->description, $input->nature, new Money($input->amount, $input->currency), new FinancialDate($input->competenceDate), $category, $context->actorPublicId, $input->origin);
             $event->requireEligibleCategory();
             $commitment = new FinancialCommitment($identity(), $event, new Money($input->expectedAmount ?? $input->amount, $input->currency), new FinancialDate($input->dueDate));
 
@@ -73,7 +73,7 @@ final readonly class ManageEconomicEvents
                 $this->operation->conflict('financial.category_inactive', 'An active category is required.');
             }
             $now = $this->clock->now();
-            $event = new EconomicEvent($old->event->identity->revised($now), $changes->description ?? $old->event->description, $old->event->nature, new Money($changes->amount ?? $old->event->amount->amount), new FinancialDate($changes->competenceDate ?? $old->event->competenceDate->value), $category, $old->event->createdBy);
+            $event = new EconomicEvent($old->event->identity->revised($now), $changes->description ?? $old->event->description, $old->event->nature, new Money($changes->amount ?? $old->event->amount->amount), new FinancialDate($changes->competenceDate ?? $old->event->competenceDate->value), $category, $old->event->createdBy, $old->event->origin);
             if ($category->identity->publicId !== $old->event->category->identity->publicId) {
                 $event->requireEligibleCategory();
             }

@@ -17,7 +17,7 @@ final readonly class EconomicHydrator
     /** @param array<string,mixed> $row */
     public function event(array $row, FinancialCategory $category): EconomicEvent
     {
-        return new EconomicEvent($this->storage->identity($row), (string) $row['description'], EconomicNature::from((string) $row['nature']), new Money((string) $row['amount'], (string) $row['currency']), new FinancialDate((string) $row['competence_date']), $category, (string) $row['created_by']);
+        return new EconomicEvent($this->storage->identity($row), (string) $row['description'], EconomicNature::from((string) $row['nature']), new Money((string) $row['amount'], (string) $row['currency']), new FinancialDate((string) $row['competence_date']), $category, (string) $row['created_by'], (string) $row['origin']);
     }
 
     /** @param array<string,mixed> $row */
