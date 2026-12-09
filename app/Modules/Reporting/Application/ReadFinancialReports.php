@@ -20,7 +20,7 @@ final readonly class ReadFinancialReports
         return $this->financial->read($ctx, function () use ($ctx, $from, $through, $filters, $compareFrom, $compareThrough) {
             $reference = $this->financial->referenceDate($ctx);
             $effective = $this->effective($from, $through, $reference);
-            $s = $this->financial->snapshot($ctx, $from, $effective, $filters);
+            $s = $this->financial->snapshot($ctx, $from, $effective, $filters, referenceDate: $reference);
             $totals = $this->calculator->accrual($s['economic_events']);
             $cash = $this->calculator->cash($s);
             $quality = $this->economicQuality($s, $through > $reference);
@@ -28,7 +28,7 @@ final readonly class ReadFinancialReports
             $result = ['period' => ['from' => $from, 'through' => $through, 'observed_through' => $effective], 'reference_date' => $reference, 'currency' => 'BRL', ...$totals, 'owner_view' => $owner, 'quality' => $quality];
             if ($compareFrom !== null && $compareThrough !== null) {
                 $end = $this->effective($compareFrom, $compareThrough, $reference);
-                $other = $this->financial->snapshot($ctx, $compareFrom, $end, $filters);
+                $other = $this->financial->snapshot($ctx, $compareFrom, $end, $filters, referenceDate: $reference);
                 $comparison = $this->calculator->accrual($other['economic_events']);
                 $result['comparison'] = ['period' => ['from' => $compareFrom, 'through' => $compareThrough, 'observed_through' => $end], ...$comparison, 'result_delta' => $totals['result'] !== null && $comparison['result'] !== null ? (new DecimalAmount($totals['result']))->minus(new DecimalAmount($comparison['result']))->amount : null, 'quality' => $this->economicQuality($other, $compareThrough > $reference)];
             }
@@ -44,7 +44,7 @@ final readonly class ReadFinancialReports
         return $this->financial->read($ctx, function () use ($ctx, $from, $through, $filters) {
             $reference = $this->financial->referenceDate($ctx);
             $end = $this->effective($from, $through, $reference);
-            $s = $this->financial->snapshot($ctx, $from, $end, $filters);
+            $s = $this->financial->snapshot($ctx, $from, $end, $filters, referenceDate: $reference);
             $cash = $this->calculator->cash($s);
             $reasons = [];
             if ($s['accounts'] === []) {
@@ -65,7 +65,7 @@ final readonly class ReadFinancialReports
     {
         return $this->financial->read($ctx, function () use ($ctx, $from, $through, $filters, $cash) {
             $reference = $this->financial->referenceDate($ctx);
-            $s = $this->financial->snapshot($ctx, $from, $this->effective($from, $through, $reference), $filters);
+            $s = $this->financial->snapshot($ctx, $from, $this->effective($from, $through, $reference), $filters, referenceDate: $reference);
 
             return $cash ? $s['movements'] : $s['economic_events'];
         });
