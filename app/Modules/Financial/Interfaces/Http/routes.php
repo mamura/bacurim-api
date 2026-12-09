@@ -8,6 +8,7 @@ use App\Modules\Financial\Interfaces\Http\Controllers\FinancialCommitmentsContro
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialLifecycleController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FinancialRealizationsController;
 use App\Modules\Financial\Interfaces\Http\Controllers\FutureCommitmentsController;
+use App\Modules\Financial\Interfaces\Http\Controllers\OwnerDistributionsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1/organizations/{organization}')->middleware(['api', 'auth:sanctum', 'auth.session.valid', 'tenant.context'])->group(function (): void {
@@ -40,6 +41,10 @@ Route::prefix('api/v1/organizations/{organization}')->middleware(['api', 'auth:s
     Route::post('recurrences/{recurrence}/generation', [FutureCommitmentsController::class, 'generate'])->whereUuid('recurrence');
     Route::post('recurrences/{recurrence}/changes', [FutureCommitmentsController::class, 'changeRecurrence'])->whereUuid('recurrence');
     Route::post('recurrences/{recurrence}/termination', [FutureCommitmentsController::class, 'terminate'])->whereUuid('recurrence');
+    Route::post('financial-distributions', [OwnerDistributionsController::class, 'store']);
+    Route::get('financial-distributions', [OwnerDistributionsController::class, 'index']);
+    Route::get('financial-distributions/{distribution}', [OwnerDistributionsController::class, 'show'])->whereUuid('distribution');
+    Route::post('financial-distributions/{distribution}/reversal', [OwnerDistributionsController::class, 'reverse'])->whereUuid('distribution');
     Route::get('economic-events', [EconomicEventsController::class, 'index'])->name('financial.events.index');
     Route::post('economic-events', [EconomicEventsController::class, 'store'])->name('financial.events.store');
     Route::get('economic-events/{event}', [EconomicEventsController::class, 'show'])->whereUuid('event')->name('financial.events.show');
