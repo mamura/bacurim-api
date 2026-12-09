@@ -16,6 +16,7 @@ use App\Modules\Financial\Application\Contracts\Persistence\FinancialLifecycleWr
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialMovementRepository;
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialRealizationRepository;
 use App\Modules\Financial\Application\Contracts\Persistence\FinancialTransferRepository;
+use App\Modules\Financial\Application\Contracts\Persistence\FutureCommitmentStore;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentEconomicRecordRepository;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialAccountLedger;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialAccountRepository;
@@ -26,6 +27,7 @@ use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\Eloqu
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialMovementRepository;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialRealizationRepository;
 use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFinancialTransferRepository;
+use App\Modules\Financial\Infrastructure\Persistence\Eloquent\Repositories\EloquentFutureCommitmentStore;
 use App\Modules\Financial\Infrastructure\Services\AuthorizedFinancialTransaction;
 use App\Modules\Financial\Infrastructure\Services\ConfiguredFinancialCalendar;
 use App\Modules\Financial\Infrastructure\Services\SystemFinancialClock;
@@ -44,6 +46,7 @@ final class FinancialServiceProvider extends ServiceProvider
         $this->app->bind(FinancialCalendar::class, ConfiguredFinancialCalendar::class);
         $this->app->bind(FinancialTransferRepository::class, EloquentFinancialTransferRepository::class);
         $this->app->bind(FinancialAccountLedger::class, EloquentFinancialAccountLedger::class);
+        $this->app->bind(FutureCommitmentStore::class, EloquentFutureCommitmentStore::class);
         $this->app->bind(FinancialClock::class, SystemFinancialClock::class);
         $this->app->bind(FinancialIds::class, UuidFinancialIds::class);
         $this->app->bind(FinancialCategoryRepository::class, EloquentFinancialCategoryRepository::class);
