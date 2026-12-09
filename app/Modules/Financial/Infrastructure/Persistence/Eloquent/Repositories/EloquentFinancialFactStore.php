@@ -30,7 +30,10 @@ final class EloquentFinancialFactStore implements FinancialFactStore
         if (isset($filters['account_public_id'])) {
             $mq->where('m.account_public_id', $filters['account_public_id']);
         }
-        $movements = $forecast ? [] : $mq->where(function ($q) use ($from) {
+        if ($forecast) {
+            $mq->where('m.effective_date', '>', $referenceDate)->whereNotIn('m.origin', ['transfer', 'opening']);
+        }
+        $movements = $mq->where(function ($q) use ($from) {
             $q->where('m.origin', '<>', 'opening')->orWhere('m.effective_date', '>', $from);
         })->orderBy('m.effective_date')->orderBy('m.id')->limit(20001)->get(['m.public_id', 'm.account_public_id', 'm.direction', 'm.amount', 'm.currency', 'm.effective_date', 'm.origin', 'm.source_public_id', 'm.reverses_public_id', 'm.reason'])->map(fn ($r) => (array) $r)->all();
         $aq = DB::table('financial_accounts as a')->leftJoin('financial_account_openings as o', function ($j) {

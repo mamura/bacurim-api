@@ -18,5 +18,5 @@ interface FinancialReadModel
 
     /** @param array<string,string> $filters
      * @return array<string,mixed> */
-    public function snapshot(TenantContext $context, string $from, string $through, array $filters = [], bool $forecast = false): array;
+    public function snapshot(TenantContext $context, string $from, string $through, array $filters = [], bool $forecast = false, ?string $referenceDate = null): array;
 }

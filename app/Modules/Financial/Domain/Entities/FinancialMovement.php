@@ -17,7 +17,7 @@ final readonly class FinancialMovement
         FinancialText::uuid($sourcePublicId);
         FinancialText::uuid($createdBy);
         $amount->requirePositive();
-        if (! in_array($origin, ['receipt', 'payment', 'transfer', 'reversal', 'opening'], true)) {
+        if (! in_array($origin, ['receipt', 'payment', 'transfer', 'reversal', 'opening', 'distribution', 'distribution_return'], true)) {
             throw new InvalidFinancialData('Unsupported cash origin.');
         }
         if ($reversesPublicId !== null) {
